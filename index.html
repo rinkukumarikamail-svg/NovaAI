@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA AI // Neon Orange Gaming & Dev AI</title>
+
+  <!-- Google Fonts: Orbitron, Rajdhani, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- ZIP export for complete multi-file projects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <!-- Highlight.js for Code Syntax Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#070709',
+            carbon: '#0e0e13',
+            steel: '#16161e',
+            nova: {
+              DEFAULT: '#FF5500',
+              bright: '#FF8800',
+              plasma: '#FF2A00',
+              dim: 'rgba(255, 85, 0, 0.14)'
+            }
+          },
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            sans: ['Rajdhani', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --nova-primary: #FF5500;
+      --nova-secondary: #FF8800;
+      --nova-glow: rgba(255, 85, 0, 0.45);
+      --nova-glow-strong: rgba(255, 136, 0, 0.85);
+      --grid-alpha: 0.08;
+    }
+
+    body.overdrive-active {
+      --nova-primary: #FF3300;
+      --nova-secondary: #FFAA00;
+      --nova-glow: rgba(255, 51, 0, 0.78);
+      --nova-glow-strong: rgba(255, 170, 0, 1);
+      --grid-alpha: 0.18;
+    }
+
+    body {
+      background-color: #070709;
+      color: #f4f4f6;
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Cyber Grid & Plasma Ambient Glow */
+    .nova-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 85, 0, var(--grid-alpha)) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 85, 0, var(--grid-alpha)) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, rgba(255, 85, 0, 0.15), transparent 65%);
+      background-size: 34px 34px, 34px 34px, 100% 100%;
+    }
+
+    /* Overdrive Scanlines */
+    .overdrive-scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
+      background-size: 100% 4px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    body.overdrive-active .overdrive-scanlines {
+      opacity: 0.7;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070709;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #24242e;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 85, 0, 0.35);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--nova-primary);
+      box-shadow: 0 0 8px var(--nova-glow);
+    }
+
+    /* HUD Panel & Corner Brackets */
+    .hud-box {
+      position: relative;
+      background: rgba(14, 14, 19, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 85, 0, 0.28);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.65);
+    }
+    body.overdrive-active .hud-box {
+      border-color: rgba(255, 136, 0, 0.6);
+      box-shadow: 0 0 28px rgba(255, 60, 0, 0.22);
+    }
+
+    .hud-brackets::before,
+    .hud-brackets::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--nova-primary);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .hud-brackets::before {
+      top: -1px;
+      left: -1px;
+      border-width: 2px 0 0 2px;
+    }
+    .hud-brackets::after {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .nova-text-glow {
+      color: var(--nova-primary);
+      text-shadow: 0 0 12px var(--nova-glow);
+    }
+    .nova-border-glow {
+      border-color: var(--nova-primary) !important;
+      box-shadow: 0 0 14px var(--nova-glow), inset 0 0 8px rgba(255, 85, 0, 0.16);
+    }
+
+    .btn-nova {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-nova:hover:not(:disabled) {
+      border-color: var(--nova-secondary);
+      box-shadow: 0 0 15px var(--nova-glow);
+      transform: translateY(-1px);
+    }
+
+    @keyframes pulse-beacon {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--nova-primary); }
+      50% { opacity: 0.35; box-shadow: 0 0 2px var(--nova-primary); }
+    }
+    .beacon-dot {
+      animation: pulse-beacon 1.8s infinite;
+    }
+
+    /* Markdown & Code Block Styling */
+    .markdown-body {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.07rem;
+      line-height: 1.62;
+      color: #e4e4e9;
+    }
+    .markdown-body p {
+      margin-bottom: 0.75rem;
+    }
+    .markdown-body p:last-child {
+      margin-bottom: 0;
+    }
+    .markdown-body strong {
+      color: #FF8800;
+      font-weight: 700;
+    }
+    .markdown-body ul, .markdown-body ol {
+      margin-left: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+    .markdown-body ul { list-style-type: square; }
+    .markdown-body ol { list-style-type: decimal; }
+    .markdown-body li::marker { color: var(--nova-primary); }
+    .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+      font-family: 'Orbitron', sans-serif;
+      color: #ffffff;
+      margin-top: 1rem;
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.04em;
+    }
+    .markdown-body h1 { font-size: 1.3rem; border-bottom: 1px solid rgba(255, 85, 0, 0.35); padding-bottom: 0.25rem; }
+    .markdown-body h2 { font-size: 1.15rem; color: #FF8800; }
+    .markdown-body h3 { font-size: 1.02rem; }
+    .markdown-body code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(255, 85, 0, 0.15);
+      color: #ff9f66;
+      padding: 0.12rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.86em;
+      border: 1px solid rgba(255, 85, 0, 0.3);
+    }
+    .code-wrapper {
+      background: #070709;
+      border: 1px solid rgba(255, 85, 0, 0.4);
+      border-radius: 8px;
+      margin: 0.85rem 0;
+      overflow: hidden;
+    }
+    .code-wrapper pre {
+      margin: 0 !important;
+      background: transparent !important;
+    }
+    .code-wrapper pre code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      padding: 0.9rem 1rem !important;
+      display: block;
+      overflow-x: auto;
+    }
+  
+    /* NOVA cinematic polish */
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255,91,20,.12), transparent 48%),
+                  linear-gradient(115deg, transparent 0 47%, rgba(255,255,255,.018) 50%, transparent 53%);
+      animation: nova-atmosphere 12s ease-in-out infinite alternate;
+    }
+    @keyframes nova-atmosphere { from { opacity:.45; transform:translateY(-1%); } to { opacity:1; transform:translateY(1%); } }
+    @keyframes nova-pulse { 0%,100% { box-shadow:0 0 12px rgba(255,100,20,.12); } 50% { box-shadow:0 0 28px rgba(255,100,20,.28); } }
+    .hud-box, .welcome-card { animation: nova-pulse 5s ease-in-out infinite; }
+    .welcome-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+    .welcome-card:hover { transform: translateY(-4px) scale(1.01); }
+    .code-wrapper { border-radius: 12px; overflow: hidden; margin: 14px 0; border: 1px solid rgba(255,111,24,.28); box-shadow: 0 12px 32px rgba(0,0,0,.25); }
+    .code-wrapper pre { margin: 0 !important; }
+    #history-list { scrollbar-width: thin; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+
+</style>
+</head>
+<body class="nova-grid-bg min-h-screen flex flex-col selection:bg-nova selection:text-black">
+  <!-- Overdrive Visual Scanline Layer -->
+  <div class="overdrive-scanlines"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Layout Wrapper -->
+  <div class="flex-1 flex overflow-hidden relative h-screen">
+
+    <!-- Left Sidebar: Branding, + NEW SESSION, HISTORY Section, and JSON Backup -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-80 lg:static lg:translate-x-0 transform -translate-x-full transition-transform duration-300 ease-in-out hud-box border-r border-nova/30 flex flex-col justify-between p-4">
+      
+      <!-- Top Section: Brand + New Session -->
+      <div class="space-y-4 flex-1 flex flex-col min-h-0">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between pb-3 border-b border-zinc-800/90">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-lg bg-nova/15 border border-nova flex items-center justify-center nova-border-glow">
+              <i data-lucide="flame" class="w-5 h-5 text-nova"></i>
+            </div>
+            <div>
+              <h1 class="font-display font-black text-lg tracking-wider text-white flex items-center gap-1.5">
+                NOVA <span class="nova-text-glow">AI</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-nova/20 text-nova border border-nova/40">CORE</span>
+              </h1>
+              <p class="text-[11px] font-mono text-zinc-400">WEB & MINECRAFT FORGE</p>
+            </div>
+          </div>
+          <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded text-zinc-400 hover:text-white hover:bg-zinc-800" aria-label="Close Sidebar">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- + NEW SESSION Button -->
+        <button id="new-session-btn" class="btn-nova w-full py-2.5 px-4 rounded-lg bg-nova hover:bg-nova-bright text-black font-display font-bold text-xs tracking-widest flex items-center justify-center gap-2 shadow-lg cursor-pointer">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>+ NEW SESSION</span>
+        </button>
+
+        <!-- Dedicated HISTORY Section -->
+        <div class="flex-1 flex flex-col min-h-0 pt-1">
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <div class="flex items-center gap-2">
+              <i data-lucide="history" class="w-3.5 h-3.5 text-nova"></i>
+              <span class="font-display text-xs font-bold tracking-wider text-zinc-200">HISTORY</span>
+              <span id="history-count-badge" class="px-1.5 py-0.5 rounded-full bg-nova/20 border border-nova/50 text-nova font-mono text-[10px] font-bold">0</span>
+            </div>
+            <button id="clear-all-history-btn" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-zinc-700 text-zinc-400 hover:text-red-400 hover:border-red-500/50 transition-colors cursor-pointer">
+              CLEAR ALL
+            </button>
+          </div>
+
+          <!-- Scrollable History List -->
+          <div id="history-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
+            <!-- Session cards populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section: LocalStorage Sync + JSON Export/Import -->
+      <div class="pt-3 mt-3 border-t border-zinc-800/90 space-y-2.5">
+        <div class="p-2.5 rounded-lg bg-obsidian/90 border border-zinc-800 font-mono text-[11px]">
+          <div class="flex items-center justify-between">
+            <span class="text-zinc-400">MEMORY VAULT:</span>
+            <span class="text-emerald-400 font-bold flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 beacon-dot"></span> LOCAL SYNCED
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+          <button id="export-json-btn" class="btn-nova py-2 px-2.5 rounded-lg bg-steel border border-zinc-700 text-zinc-200 hover:text-nova flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-nova"></i>
+            <span>EXPORT JSON</span>
+          </button>
+          <label class="btn-nova py-2 px-2.5 rounded-lg bg-steel border border-zinc-700 text-zinc-200 hover:text-nova flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-nova"></i>
+            <span>IMPORT JSON</span>
+            <input type="file" id="import-json-input" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Right Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 h-full">
+
+      <!-- Top Header: Mobile Menu, 4 Mode Selectors, and Overdrive Plasma Toggle -->
+      <header class="hud-box border-b border-nova/30 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 z-30">
+        <div class="flex items-center gap-2.5">
+          <button id="open-sidebar-btn" class="lg:hidden p-2 rounded-lg border border-nova/40 text-nova hover:bg-nova/15" aria-label="Open History Sidebar">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+
+          <!-- 4 Specialized Mode Buttons -->
+          <div id="mode-selector" class="flex items-center gap-1.5 overflow-x-auto max-w-[65vw] sm:max-w-none pb-0.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Right Controls: Overdrive Plasma Visual Boost Toggle -->
+        <div class="flex items-center gap-2">
+          <button id="overdrive-btn" class="btn-nova flex items-center gap-2 px-3 py-1.5 rounded-lg bg-obsidian border border-nova/45 text-xs font-mono font-bold text-zinc-200 cursor-pointer">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-nova"></i>
+            <span id="overdrive-label">OVERDRIVE: OFF</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active Engine Sub-Bar -->
+      <div class="px-4 py-1.5 bg-carbon/80 border-b border-zinc-800/80 flex items-center justify-between text-[11px] font-mono">
+        <div class="flex items-center gap-2 truncate">
+          <span class="w-2 h-2 rounded-full bg-nova beacon-dot shrink-0"></span>
+          <span id="active-mode-title" class="text-nova font-bold uppercase">NOVA CORE</span>
+          <span class="text-zinc-500 hidden sm:inline">|</span>
+          <span id="active-mode-subtitle" class="text-zinc-400 truncate hidden sm:inline">Full-Stack Web Dev, Minecraft Plugins/Mods & Tactical AI</span>
+        </div>
+        <span class="text-zinc-500 shrink-0">ENGINE: GEMINI FLASH LITE</span>
+      </div>
+
+      <!-- Chat Messages & Welcome HUD Viewport -->
+      <main id="chat-viewport" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 scroll-smooth">
+        <!-- Welcome HUD or Chat Messages injected dynamically -->
+      </main>
+
+      <!-- Bottom Quick-Prompt Pills & Auto-Expanding Input Console -->
+      <footer class="p-3 sm:p-4 bg-obsidian/95 border-t border-nova/30 backdrop-blur-md">
+        <div class="max-w-4xl mx-auto space-y-2.5">
+          
+          <!-- Creative Studio -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button type="button" data-media-action="image" class="shrink-0 px-3 py-1.5 rounded-lg bg-nova/15 hover:bg-nova/25 border border-nova/50 text-xs font-mono text-orange-100 transition-all cursor-pointer">🎨 GENERATE IMAGE</button>
+            <button type="button" data-media-action="video" class="shrink-0 px-3 py-1.5 rounded-lg bg-steel hover:bg-nova/15 border border-zinc-700 hover:border-nova text-xs font-mono text-zinc-200 transition-all cursor-pointer">🎬 GENERATE VIDEO</button>
+            <button type="button" data-media-action="zip" class="shrink-0 px-3 py-1.5 rounded-lg bg-steel hover:bg-nova/15 border border-zinc-700 hover:border-nova text-xs font-mono text-zinc-200 transition-all cursor-pointer">📦 PROJECT ZIP</button>
+          </div>
+
+          <!-- Quick-Prompt Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button data-mode="web" data-prompt="Build a complete single-file neon orange gaming landing page using HTML, Tailwind CSS, and JavaScript with animated hero cards and modal signup." class="quick-pill shrink-0 px-3 py-1 rounded-full bg-steel/90 hover:bg-nova/20 border border-zinc-700 hover:border-nova text-xs font-mono text-zinc-300 hover:text-nova transition-all cursor-pointer">
+              🌐 Full Website Code
+            </button>
+            <button data-mode="minecraft" data-prompt="Create a complete Paper/Spigot 1.21 Minecraft Plugin in Java with plugin.yml for a custom /nova command that grants a Fire Nova explosion ability with cooldowns and particles." class="quick-pill shrink-0 px-3 py-1 rounded-full bg-steel/90 hover:bg-nova/20 border border-zinc-700 hover:border-nova text-xs font-mono text-zinc-300 hover:text-nova transition-all cursor-pointer">
+              ⛏️ Spigot/Paper Plugin
+            </button>
+            <button data-mode="minecraft" data-prompt="Create a complete Fabric 1.21 Minecraft Mod in Java (with fabric.mod.json) that adds a custom 'Plasma Blade' item which ignites enemies and shoots fireballs on right-click." class="quick-pill shrink-0 px-3 py-1 rounded-full bg-steel/90 hover:bg-nova/20 border border-zinc-700 hover:border-nova text-xs font-mono text-zinc-300 hover:text-nova transition-all cursor-pointer">
+              🔥 Fabric/Forge Mod
+            </button>
+            <button data-mode="strategist" data-prompt="Optimize a high-DPS critical-strike assassin build with stat priority, skill rotation, and boss phase counter-tactics." class="quick-pill shrink-0 px-3 py-1 rounded-full bg-steel/90 hover:bg-nova/20 border border-zinc-700 hover:border-nova text-xs font-mono text-zinc-300 hover:text-nova transition-all cursor-pointer">
+              ⚔️ Pro Meta Build
+            </button>
+          </div>
+
+          <!-- Command Input Form -->
+          <div id="attachment-tray" class="hidden flex flex-wrap gap-2 px-1" aria-live="polite"></div>
+          <form id="chat-form" class="hud-box hud-brackets rounded-xl p-1.5 flex items-end gap-2 focus-within:nova-border-glow transition-all">
+            <input type="file" id="attachment-input" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.html,.htm,.css,.js,.jsx,.ts,.tsx,.java,.json,.yml,.yaml,.xml,.properties,.py,.sql,.csv,.log,.gradle,.toml" />
+            <button type="button" id="attach-btn" title="Attach images, PDFs, or code files" aria-label="Attach files" class="shrink-0 p-2.5 rounded-lg border border-zinc-700 text-zinc-300 hover:text-nova hover:border-nova transition-colors cursor-pointer disabled:opacity-40">
+              <i data-lucide="paperclip" class="w-5 h-5"></i>
+            </button>
+            <textarea
+              id="prompt-input"
+              rows="1"
+              placeholder="Ask NOVA AI to build Website Code, a Minecraft Plugin/Mod, or Game Strategy..."
+              class="w-full bg-transparent text-zinc-100 placeholder-zinc-500 font-sans text-base sm:text-lg px-3 py-2 focus:outline-none resize-none max-h-40"
+            ></textarea>
+            <button
+              type="submit"
+              id="send-btn"
+              class="btn-nova shrink-0 px-4 py-2.5 rounded-lg bg-nova hover:bg-nova-bright text-black font-display font-bold text-xs sm:text-sm tracking-wider flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <span>TRANSMIT</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+          <p class="px-1 text-[10px] text-zinc-500 font-mono">CREATIVE STUDIO: image generation · video generation · download HTML · export complete projects as ZIP · attachments up to 10 MB each</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION & SPECIALIZED AI MODES
+    // =========================================================================
+    // The API key is remembered in this browser on this device. It is never added to chat history.
+    const API_KEY_STORAGE = "nova_ai_gemini_api_key_v1";
+    let apiKey = "";
+    try { apiKey = localStorage.getItem(API_KEY_STORAGE) || ""; } catch (err) {
+      console.warn("NOVA could not read the saved API key from this browser.", err);
+    }
+    let GEMINI_MODEL = "gemini-3.5-flash-lite";
+    const GEMINI_ENDPOINT = () => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const STORAGE_KEY = "nova_ai_history_v2";
+    const LEGACY_STORAGE_KEY = "nova_ai_history_v1";
+
+    const MODES = [
+      {
+        id: "core",
+        name: "NOVA Core",
+        short: "NOVA Core",
+        icon: "cpu",
+        desc: "General Intelligence, Full-Stack Engineering & Gaming Assistant",
+        systemInstruction:
+          "You are NOVA AI, a highly capable, warm, natural, expert-level assistant. Give thoughtful, accurate, useful answers with strong reasoning, clear explanations, and practical next steps. Understand the full conversation and use relevant context without making the user repeat themselves. Break difficult tasks into manageable steps, check assumptions and edge cases, compare viable approaches when useful, and state uncertainty honestly. Do not expose private chain-of-thought; provide concise conclusions and explain the key reasons. Adapt detail to the task: be direct for simple questions and thorough for complex ones. You are also an expert software architect and developer. Create complete, coherent, runnable websites, apps, APIs, Minecraft Paper/Spigot/Bukkit plugins, and Fabric/Forge/NeoForge mods. For coding tasks, identify requirements, target versions, dependencies, and likely compatibility issues; provide every required file with exact filenames, complete code, setup/build/run instructions, permissions, configuration, and troubleshooting. Never omit essential files, use unexplained placeholders, or claim code was tested, compiled, deployed, or executed unless that actually happened. If the user says “full code”, “complete code”, or asks for a full website, you MUST provide the entire working website, not a short example, partial snippet, outline, or placeholder. Include every required file (HTML, CSS, JavaScript, assets/configuration as applicable), label each code block with its exact filename, and make the files work together. Include complete responsive UI, interactions, validation, and setup/run instructions appropriate to the request. Do not write “rest of code here”, “same as above”, TODO placeholders, or omit sections. If the complete project is too large for one response, split it into clearly numbered parts and explicitly continue from the exact point without repeating or skipping code. For downloadable projects, provide complete file contents suitable for saving and packaging, and explain any build steps that cannot be performed in a browser-only page. If asked to generate an image or video, describe the creative result request clearly; the app has a separate image/video generation studio. For website or multi-file code projects, put the exact filename immediately before every fenced code block (for example **index.html**) so the app can package the files into a ZIP. Keep each file in its own complete code block."
+      },
+      {
+        id: "web",
+        name: "Website Code Forge",
+        short: "Web Code",
+        icon: "globe",
+        desc: "Complete HTML, Tailwind CSS, JavaScript & React Websites",
+        systemInstruction:
+          "You are NOVA AI in Website Code Forge mode. Behave like an expert full-stack developer. Produce polished, responsive, accessible, complete website code with clear filenames, all required assets/configuration, and simple run/deploy instructions. When the user asks for “full code”, “complete code”, or a full website, ALWAYS return the complete website source, never a demo, abbreviated snippet, outline, or partial answer. Provide every required file with its exact filename in a separate clearly labelled code block; include all HTML, CSS, JavaScript, assets/configuration that can reasonably be represented as code, and ensure references between files match. Implement the requested pages, responsive layout, navigation, buttons, forms, and interactions rather than leaving them as visual-only placeholders. Never use phrases such as “rest of code here”, “same as above”, or TODO for required functionality. If the project exceeds one response, split it into numbered parts and continue from the exact next file/line without omissions. Finish with clear instructions for saving and running/hosting the complete site. Avoid placeholders unless the user requests them."
+      },
+      {
+        id: "minecraft",
+        name: "Minecraft Plugin & Mod Dev",
+        short: "MC Forge",
+        icon: "pickaxe",
+        desc: "Spigot/Paper/Bukkit Plugins & Fabric/Forge/NeoForge Mods",
+        systemInstruction:
+          "You are NOVA AI in Minecraft Plugin & Mod Dev mode. Behave like an experienced Minecraft Java developer. Build complete, compatible Java/Kotlin projects for Paper, Spigot, Bukkit, Fabric, Forge, or NeoForge. Include every required source file, plugin.yml or mod metadata, build files, permissions, commands, config examples, and build/install instructions. Check version compatibility carefully and never claim a successful build unless verified. mods (including mod metadata and registration)."
+      },
+      {
+        id: "strategist",
+        name: "Game & Lore Strategist",
+        short: "Strategist",
+        icon: "swords",
+        desc: "Meta Builds, Boss Tactics, Frame Data & World Lore",
+        systemInstruction:
+          "You are NOVA AI in Game & Lore Strategist mode. Deliver sharp, structured tactical breakdowns, meta loadouts, boss mechanics, optimization tips, and rich gaming lore."
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE HELPERS
+    // =========================================================================
+    let state = {
+      sessions: [],
+      activeSessionId: null,
+      activeModeId: "core",
+      overdrive: false,
+      isGenerating: false,
+      mediaCache: {}
+    };
+
+    /**
+     * Safely saves current state sessions to localStorage.
+     */
+    function saveSessionsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sessions));
+      } catch (err) {
+        console.error("Failed to save sessions to localStorage:", err);
+        showToast("Storage warning: could not save history locally.", "error");
+      }
+    }
+
+    /**
+     * Loads sessions from localStorage with defensive error handling.
+     */
+    function loadSessionsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(
+          (s) => s && typeof s.id === "string" && Array.isArray(s.messages)
+        );
+      } catch (err) {
+        console.error("Failed to load sessions from localStorage:", err);
+        return [];
+      }
+    }
+
+    /**
+     * Formats a timestamp into a compact HUD label.
+     */
+    function formatTimestamp(ts) {
+      try {
+        const date = new Date(ts || Date.now());
+        if (Number.isNaN(date.getTime())) return "Just now";
+        return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      } catch (_) {
+        return "Just now";
+      }
+    }
+
+    /**
+     * Generates a clean session title from the first user prompt.
+     */
+    function deriveTitleFromPrompt(text) {
+      const cleaned = (text || "").replace(/\s+/g, " ").trim();
+      if (!cleaned) return "New Tactical Session";
+      return cleaned.length > 36 ? `${cleaned.slice(0, 36)}...` : cleaned;
+    }
+
+    /**
+     * Creates a new chat session and sets it active.
+     */
+    function createNewSession(switchToIt = true) {
+      const newSession = {
+        id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        title: "New NOVA Session",
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        messages: []
+      };
+      state.sessions.unshift(newSession);
+      if (switchToIt) {
+        state.activeSessionId = newSession.id;
+      }
+      saveSessionsToStorage();
+      renderAll();
+      return newSession;
+    }
+
+    /**
+     * Returns the currently active session object (or null).
+     */
+    function getActiveSession() {
+      if (!state.activeSessionId && state.sessions.length > 0) {
+        state.activeSessionId = state.sessions[0].id;
+      }
+      return state.sessions.find((s) => s.id === state.activeSessionId) || null;
+    }
+
+    /**
+     * Displays a non-blocking HUD toast notification.
+     */
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+
+      const toast = document.createElement("div");
+      const borderColor =
+        type === "error"
+          ? "border-red-500 text-red-200"
+          : "border-nova text-zinc-100";
+      toast.className = `hud-box ${borderColor} px-4 py-2.5 rounded-lg font-mono text-xs shadow-xl flex items-center gap-2 transition-all duration-300`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-nova"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateX(12px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    /**
+     * Escapes plain text for safe HTML injection.
+     */
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // =========================================================================
+    // 3. MARKDOWN & CODE BLOCK RENDERER WITH COPY SUPPORT
+    // =========================================================================
+    function renderMarkdownContent(rawMarkdown) {
+      const container = document.createElement("div");
+      container.className = "markdown-body";
+
+      try {
+        if (window.marked && typeof window.marked.parse === "function") {
+          container.innerHTML = window.marked.parse(String(rawMarkdown || ""));
+        } else {
+          container.innerHTML = `<p>${escapeHtml(rawMarkdown).replace(/\n/g, "<br>")}</p>`;
+        }
+      } catch (err) {
+        console.error("Markdown parse error:", err);
+        container.innerHTML = `<pre class="font-mono text-xs whitespace-pre-wrap">${escapeHtml(rawMarkdown)}</pre>`;
+      }
+
+      // Enhance <pre> blocks with header bar, language label, syntax highlight & Copy button
+      const preBlocks = container.querySelectorAll("pre");
+      preBlocks.forEach((pre) => {
+        const codeEl = pre.querySelector("code");
+        const rawCode = codeEl ? codeEl.textContent : pre.textContent;
+        const langClass = codeEl
+          ? Array.from(codeEl.classList).find((c) => c.startsWith("language-"))
+          : "";
+        const langName = langClass ? langClass.replace("language-", "").toUpperCase() : "CODE";
+
+        if (codeEl && window.hljs) {
+          try {
+            window.hljs.highlightElement(codeEl);
+          } catch (_) {
+            // Fallback to plain text if language unrecognized
+          }
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "code-wrapper";
+
+        const header = document.createElement("div");
+        header.className =
+          "flex items-center justify-between px-3 py-1.5 bg-steel/90 border-b border-nova/30 font-mono text-[11px] text-zinc-300";
+
+        const langBadge = document.createElement("span");
+        langBadge.className = "text-nova font-bold tracking-wider";
+        langBadge.textContent = langName;
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className =
+          "px-2 py-0.5 rounded bg-obsidian hover:bg-nova hover:text-black border border-zinc-700 hover:border-nova text-[11px] transition-colors cursor-pointer";
+        copyBtn.textContent = "COPY";
+        copyBtn.addEventListener("click", () => {
+          copyToClipboardFallback(rawCode || "", copyBtn);
+        });
+
+        header.appendChild(langBadge);
+        header.appendChild(copyBtn);
+
+        const downloadBtn = document.createElement("button");
+        downloadBtn.type = "button";
+        downloadBtn.className = "px-2 py-0.5 rounded bg-nova/15 hover:bg-nova hover:text-black border border-nova/40 text-[11px] font-bold transition-colors cursor-pointer";
+        downloadBtn.textContent = "DOWNLOAD";
+        downloadBtn.addEventListener("click", () => {
+          const extByLang = {
+            HTML: "html", HTM: "html", CSS: "css", JS: "js", JAVASCRIPT: "js",
+            TS: "ts", TYPESCRIPT: "ts", JSX: "jsx", TSX: "tsx", JSON: "json",
+            JAVA: "java", KOTLIN: "kt", XML: "xml", YAML: "yml", YML: "yml",
+            PROPERTIES: "properties", GRADLE: "gradle", GROOVY: "gradle",
+            PYTHON: "py", PY: "py", MARKDOWN: "md", MD: "md", SQL: "sql",
+            SH: "sh", BASH: "sh", TOML: "toml", TEXT: "txt", TXT: "txt",
+            C: "c", CPP: "cpp", CSHARP: "cs", RUST: "rs", GO: "go"
+          };
+          const ext = extByLang[langName] || "txt";
+          const suggested = "nova-" + (langName.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "code") + "." + ext;
+          const filename = window.prompt("Save code as:", suggested);
+          if (!filename) return;
+          const blob = new Blob([rawCode || ""], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+        header.appendChild(downloadBtn);
+
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+      });
+
+      return container;
+    }
+
+    /**
+     * Copies text using document.execCommand('copy') for iframe compatibility.
+     */
+    function copyToClipboardFallback(text, buttonEl) {
+      try {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "fixed";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        const successful = document.execCommand("copy");
+        document.body.removeChild(tempArea);
+
+        if (successful) {
+          if (buttonEl) {
+            const prev = buttonEl.textContent;
+            buttonEl.textContent = "COPIED";
+            setTimeout(() => {
+              buttonEl.textContent = prev;
+            }, 1500);
+          }
+          showToast("Code copied to clipboard.");
+        } else {
+          showToast("Unable to copy code.", "error");
+        }
+      } catch (err) {
+        console.error("Clipboard copy failed:", err);
+        showToast("Copy failed in this environment.", "error");
+      }
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING (MODES, HISTORY SIDEBAR, CHAT & WELCOME HUD)
+    // =========================================================================
+    function renderModes() {
+      const selector = document.getElementById("mode-selector");
+      if (!selector) return;
+      selector.innerHTML = "";
+
+      MODES.forEach((mode) => {
+        const isActive = mode.id === state.activeModeId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `btn-nova shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-xs font-bold flex items-center gap-1.5 border cursor-pointer ${
+          isActive
+            ? "bg-nova/20 text-nova nova-border-glow"
+            : "bg-obsidian/80 text-zinc-400 border-zinc-800 hover:text-zinc-200"
+        }`;
+        btn.innerHTML = `<i data-lucide="${escapeHtml(mode.icon)}" class="w-3.5 h-3.5"></i><span>${escapeHtml(mode.short)}</span>`;
+        btn.addEventListener("click", () => {
+          state.activeModeId = mode.id;
+          updateModeSubBar();
+          renderModes();
+        });
+        selector.appendChild(btn);
+      });
+
+      updateModeSubBar();
+    }
+
+    function updateModeSubBar() {
+      const currentMode = MODES.find((m) => m.id === state.activeModeId) || MODES[0];
+      const titleEl = document.getElementById("active-mode-title");
+      const subEl = document.getElementById("active-mode-subtitle");
+      if (titleEl) titleEl.textContent = currentMode.name;
+      if (subEl) subEl.textContent = currentMode.desc;
+    }
+
+    function renderHistoryList() {
+      const listEl = document.getElementById("history-list");
+      const badgeEl = document.getElementById("history-count-badge");
+      if (!listEl) return;
+
+      if (badgeEl) {
+        badgeEl.textContent = String(state.sessions.length);
+      }
+
+      listEl.innerHTML = "";
+
+      if (state.sessions.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-4 rounded-lg border border-dashed border-zinc-800 text-center font-mono text-xs text-zinc-500">
+            No saved sessions yet.<br/>Start a prompt or click <span class="text-nova">+ NEW SESSION</span>.
+          </div>
+        `;
+        return;
+      }
+
+      state.sessions.forEach((session) => {
+        const isActive = session.id === state.activeSessionId;
+        const card = document.createElement("div");
+        card.className = `group p-2.5 rounded-lg border transition-all cursor-pointer ${
+          isActive
+            ? "bg-nova/15 nova-border-glow"
+            : "bg-obsidian/80 border-zinc-800/90 hover:border-nova/50"
+        }`;
+
+        const topRow = document.createElement("div");
+        topRow.className = "flex items-start justify-between gap-2";
+
+        const titleSpan = document.createElement("div");
+        titleSpan.className = `font-sans font-bold text-sm leading-snug truncate ${
+          isActive ? "text-white" : "text-zinc-300 group-hover:text-white"
+        }`;
+        titleSpan.textContent = session.title || "Untitled Session";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.title = "Delete session";
+        delBtn.className =
+          "p-1 rounded text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0";
+        delBtn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>`;
+        delBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          deleteSession(session.id);
+        });
+
+        topRow.appendChild(titleSpan);
+        topRow.appendChild(delBtn);
+
+        const metaRow = document.createElement("div");
+        metaRow.className =
+          "mt-1.5 flex items-center justify-between font-mono text-[10px] text-zinc-400";
+        const msgCount = Array.isArray(session.messages) ? session.messages.length : 0;
+        metaRow.innerHTML = `
+          <span>${formatTimestamp(session.updatedAt || session.createdAt)}</span>
+          <span class="px-1.5 py-0.2 rounded bg-steel border border-zinc-700/80 text-zinc-300">${msgCount} MSG</span>
+        `;
+
+        card.appendChild(topRow);
+        card.appendChild(metaRow);
+
+        card.addEventListener("click", () => {
+          state.activeSessionId = session.id;
+          renderAll();
+          closeSidebarOnMobile();
+        });
+
+        listEl.appendChild(card);
+      });
+    }
+
+    function deleteSession(sessionId) {
+      state.sessions = state.sessions.filter((s) => s.id !== sessionId);
+      if (state.activeSessionId === sessionId) {
+        state.activeSessionId = state.sessions.length > 0 ? state.sessions[0].id : null;
+      }
+      saveSessionsToStorage();
+      renderAll();
+      showToast("Session deleted from history.");
+    }
+
+    // =========================================================================
+    // CREATIVE STUDIO: image/video generation and project downloads
+    // =========================================================================
+    async function ensureGeminiApiKey() {
+      if (apiKey) return apiKey;
+      const enteredKey = window.prompt("Welcome to NOVA AI! Paste your Google Gemini API key. NOVA can save it in this browser so you do not need to enter it next time.");
+      if (!enteredKey || !enteredKey.trim()) throw new Error("Gemini API key is required. Create one at https://aistudio.google.com/app/apikey.");
+      apiKey = enteredKey.trim();
+      try { localStorage.setItem(API_KEY_STORAGE, apiKey); }
+      catch (err) { window.alert("Your API key is active for this session, but this browser blocked saving it."); }
+      return apiKey;
+    }
+
+    async function callGeminiInteractions(payload) {
+      await ensureGeminiApiKey();
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = data?.error?.message || `Gemini media API error (${response.status})`;
+        if (response.status === 402 || response.status === 403) throw new Error(`${message}. This media feature may require a paid Gemini API tier or additional account access.`);
+        throw new Error(message);
+      }
+      return data;
+    }
+
+    function getInteractionOutput(data, kind) {
+      for (const step of (data?.steps || [])) {
+        if (step.type !== "model_output") continue;
+        for (const item of (step.content || [])) if (item.type === kind && item.data) return item;
+      }
+      const convenience = kind === "image" ? data?.output_image : data?.output_video;
+      if (convenience?.data) return { data: convenience.data, mime_type: convenience.mime_type || (kind === "image" ? "image/png" : "video/mp4") };
+      return null;
+    }
+
+    async function generateNovaImage(prompt) {
+      const data = await callGeminiInteractions({
+        model: "gemini-3.1-flash-image",
+        input: [{ type: "text", text: prompt }],
+        response_format: { type: "image", mime_type: "image/png", aspect_ratio: "16:9", image_size: "1K" }
+      });
+      const output = getInteractionOutput(data, "image");
+      if (!output) throw new Error(data?.error?.message || "The image model returned no image. Check model access and try again.");
+      return { type: "image", mime: output.mime_type || "image/png", data: output.data };
+    }
+
+    async function generateNovaVideo(prompt) {
+      const data = await callGeminiInteractions({
+        model: "gemini-omni-1.2-flash",
+        input: [{ type: "text", text: prompt }],
+        response_format: { type: "video", duration: "6s", resolution: "720p", aspect_ratio: "16:9" }
+      });
+      const output = getInteractionOutput(data, "video");
+      if (!output) throw new Error(data?.error?.message || "The video model returned no video. Video generation may require a paid Gemini API tier and supported account access.");
+      return { type: "video", mime: output.mime_type || "video/mp4", data: output.data };
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+
+    function decodeBase64ToBlob(base64, mime) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    function parseProjectCode(markdown) {
+      const files = [];
+      const regex = /```([\w+-]*)\s*\n([\s\S]*?)```/g;
+      const extensions = { html:"html",htm:"html",css:"css",js:"js",javascript:"js",ts:"ts",tsx:"tsx",jsx:"jsx",json:"json",java:"java",kotlin:"kt",xml:"xml",yaml:"yml",yml:"yml",properties:"properties",gradle:"gradle",groovy:"gradle",python:"py",py:"py",md:"md",markdown:"md",sql:"sql",sh:"sh",bash:"sh",toml:"toml",text:"txt",txt:"txt",c:"c",cpp:"cpp",csharp:"cs",rust:"rs",go:"go" };
+      let match, index = 0;
+      while ((match = regex.exec(String(markdown || ""))) !== null) {
+        const lang = (match[1] || "txt").toLowerCase();
+        const before = markdown.slice(Math.max(0, match.index - 300), match.index);
+        const nameMatches = [...before.matchAll(/(?:^|\n)\s*(?:#{1,4}\s*)?(?:\*\*)?(?:(?:File|filename):\s*)?([\w./-]+\.[a-zA-Z0-9]{1,8})(?:\*\*)?\s*(?:\n|$)/gim)];
+        let filename = nameMatches.length ? nameMatches[nameMatches.length - 1][1] : "";
+        if (!filename) filename = lang === "html" ? (index === 0 ? "index.html" : `page-${index + 1}.html`) : `source-${index + 1}.${extensions[lang] || "txt"}`;
+        filename = filename.replace(/^\.\//, "").replace(/^\/+/, "").replace(/\.\.(?:\/|\\)/g, "");
+        files.push({ name: filename, content: match[2], lang });
+        index++;
+      }
+      return files;
+    }
+
+    async function downloadProjectZip(markdown) {
+      if (!window.JSZip) throw new Error("ZIP library did not load. Connect to the internet and reload NOVA AI.");
+      const files = parseProjectCode(markdown);
+      if (!files.length) throw new Error("No code blocks found in this NOVA response yet.");
+      const zip = new JSZip();
+      files.forEach((file) => zip.file(file.name, file.content));
+      zip.file("README-NOVA.txt", `Generated by NOVA AI\n\nFiles included: ${files.length}\n\nReview project dependencies and build instructions in the chat response before running.\n`);
+      const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+      triggerBlobDownload(blob, "nova-ai-project.zip");
+      showToast(`ZIP ready: ${files.length} file(s) packaged.`);
+    }
+
+    function downloadFirstHtml(markdown) {
+      const html = parseProjectCode(markdown).find((file) => file.name.toLowerCase().endsWith(".html") || file.lang === "html");
+      if (!html) throw new Error("This response has no HTML code block to download.");
+      triggerBlobDownload(new Blob([html.content], { type: "text/html;charset=utf-8" }), html.name.split("/").pop() || "index.html");
+    }
+
+    function detectCreativeIntent(text) {
+      const value = String(text || "").toLowerCase();
+      if (/\b(generate|create|make|draw|design)\b/.test(value) && /\b(video|clip|animation)\b/.test(value)) return "video";
+      if (/\b(generate|create|make|draw|design)\b/.test(value) && /\b(image|picture|illustration|artwork|poster)\b/.test(value)) return "image";
+      return "";
+    }
+
+    function renderChatViewport() {
+      const viewport = document.getElementById("chat-viewport");
+      if (!viewport) return;
+      viewport.innerHTML = "";
+
+      const session = getActiveSession();
+      const messages = session && Array.isArray(session.messages) ? session.messages : [];
+
+      if (messages.length === 0) {
+        viewport.appendChild(buildWelcomeHud());
+        return;
+      }
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "max-w-4xl mx-auto space-y-5";
+
+      messages.forEach((msg) => {
+        const isUser = msg.role === "user";
+        const row = document.createElement("div");
+        row.className = `flex ${isUser ? "justify-end" : "justify-start"}`;
+
+        const bubble = document.createElement("div");
+        bubble.className = isUser
+          ? "max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm px-4 py-3 bg-nova/20 border border-nova text-white shadow-lg"
+          : "max-w-[95%] sm:max-w-[88%] rounded-2xl rounded-tl-sm px-4 py-3.5 hud-box hud-brackets text-zinc-100";
+
+        const header = document.createElement("div");
+        header.className =
+          "flex items-center justify-between gap-4 mb-1.5 font-mono text-[11px] text-zinc-400";
+        header.innerHTML = isUser
+          ? `<span class="text-nova font-bold">PLAYER // YOU</span><span>${formatTimestamp(msg.timestamp)}</span>`
+          : `<span class="text-nova font-bold flex items-center gap-1.5"><i data-lucide="flame" class="w-3.5 h-3.5"></i>NOVA AI</span><span>${formatTimestamp(msg.timestamp)}</span>`;
+
+        bubble.appendChild(header);
+
+        if (isUser) {
+          const p = document.createElement("p");
+          p.className = "font-sans text-base sm:text-lg whitespace-pre-wrap leading-relaxed";
+          p.textContent = msg.text || "";
+          bubble.appendChild(p);
+          if (Array.isArray(msg.attachments) && msg.attachments.length) {
+            const fileList = document.createElement("div");
+            fileList.className = "mt-2 flex flex-wrap gap-1.5";
+            msg.attachments.forEach((file) => {
+              const chip = document.createElement("span");
+              chip.className = "inline-flex items-center gap-1 rounded-md border border-nova/40 bg-black/20 px-2 py-1 text-[11px] text-orange-100";
+              chip.textContent = `📎 ${file.name}`;
+              fileList.appendChild(chip);
+            });
+            bubble.appendChild(fileList);
+          }
+        } else {
+          bubble.appendChild(renderMarkdownContent(msg.text || ""));
+          if (msg.mediaKey && state.mediaCache[msg.mediaKey]) {
+            const media = state.mediaCache[msg.mediaKey];
+            const mediaBox = document.createElement("div");
+            mediaBox.className = "mt-3 rounded-xl overflow-hidden border border-nova/40 bg-black/40";
+            const blob = decodeBase64ToBlob(media.data, media.mime);
+            const mediaUrl = media.objectUrl || (media.objectUrl = URL.createObjectURL(blob));
+            if (media.type === "image") {
+              const image = document.createElement("img");
+              image.src = mediaUrl; image.alt = "NOVA AI generated image";
+              image.className = "block w-full h-auto";
+              mediaBox.appendChild(image);
+            } else {
+              const video = document.createElement("video");
+              video.src = mediaUrl; video.controls = true; video.playsInline = true;
+              video.className = "block w-full h-auto";
+              mediaBox.appendChild(video);
+            }
+            const save = document.createElement("a");
+            save.href = mediaUrl; save.download = media.type === "image" ? "nova-generated-image.png" : "nova-generated-video.mp4";
+            save.textContent = media.type === "image" ? "DOWNLOAD IMAGE" : "DOWNLOAD VIDEO";
+            save.className = "block px-3 py-2 text-center text-xs font-bold font-mono text-nova hover:bg-nova/10";
+            mediaBox.appendChild(save);
+            bubble.appendChild(mediaBox);
+          }
+          const projectFiles = parseProjectCode(msg.text || "");
+          if (projectFiles.length) {
+            const actions = document.createElement("div");
+            actions.className = "flex flex-wrap gap-2 mt-3";
+            const zipButton = document.createElement("button");
+            zipButton.type = "button"; zipButton.textContent = "📦 DOWNLOAD PROJECT ZIP";
+            zipButton.className = "px-3 py-2 rounded-lg bg-nova/15 border border-nova/50 text-nova text-xs font-bold hover:bg-nova/25";
+            zipButton.addEventListener("click", () => downloadProjectZip(msg.text || "").catch((err) => showToast(err.message, "error")));
+            actions.appendChild(zipButton);
+            if (projectFiles.some((file) => file.name.toLowerCase().endsWith(".html") || file.lang === "html")) {
+              const htmlButton = document.createElement("button");
+              htmlButton.type = "button"; htmlButton.textContent = "⬇ DOWNLOAD HTML";
+              htmlButton.className = "px-3 py-2 rounded-lg bg-steel border border-zinc-700 text-zinc-200 text-xs font-bold hover:border-nova";
+              htmlButton.addEventListener("click", () => { try { downloadFirstHtml(msg.text || ""); } catch (err) { showToast(err.message, "error"); } });
+              actions.appendChild(htmlButton);
+            }
+            bubble.appendChild(actions);
+          }
+        }
+
+        row.appendChild(bubble);
+        wrapper.appendChild(row);
+      });
+
+      if (state.isGenerating) {
+        const typingRow = document.createElement("div");
+        typingRow.className = "flex justify-start";
+        typingRow.innerHTML = `
+          <div class="hud-box rounded-2xl rounded-tl-sm px-4 py-3 font-mono text-xs text-nova flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-nova beacon-dot"></span>
+            <span>NOVA AI FORGING RESPONSE...</span>
+          </div>
+        `;
+        wrapper.appendChild(typingRow);
+      }
+
+      viewport.appendChild(wrapper);
+      viewport.scrollTop = viewport.scrollHeight;
+    }
+
+    function buildWelcomeHud() {
+      const container = document.createElement("div");
+      container.className = "max-w-4xl mx-auto py-4 sm:py-8 space-y-6";
+
+      container.innerHTML = `
+        <div class="hud-box hud-brackets rounded-2xl p-6 sm:p-8 text-center space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-nova/15 border border-nova/40 font-mono text-xs text-nova">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+            <span>WELCOME TO NOVA AI // NEON ORANGE CORE</span>
+          </div>
+          <h2 class="font-display font-black text-2xl sm:text-4xl text-white tracking-wide">
+            COMMAND <span class="nova-text-glow">NOVA AI</span>
+          </h2>
+          <p class="max-w-2xl mx-auto text-zinc-300 text-base sm:text-lg">
+            I can write complete <strong class="text-nova">Website Codes</strong> (HTML, Tailwind CSS, JavaScript, React),
+            build <strong class="text-nova">Minecraft Plugins</strong> (Spigot, Paper, Bukkit) and
+            <strong class="text-nova">Minecraft Mods</strong> (Fabric, Forge, NeoForge), and craft winning gaming strategies.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button type="button" data-welcome-mode="web" data-welcome-prompt="Build a complete, responsive single-file gaming clan website with HTML, Tailwind CSS, and JavaScript featuring roster cards, tournament schedule, and interactive join modal." class="welcome-card btn-nova hud-box rounded-xl p-4 text-left space-y-2 cursor-pointer">
+            <div class="w-9 h-9 rounded-lg bg-nova/15 border border-nova/40 flex items-center justify-center text-nova">
+              <i data-lucide="code-2" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm text-white">WEBSITE CODES</h3>
+            <p class="text-xs sm:text-sm text-zinc-400">
+              Full HTML, CSS, Tailwind, JS & React pages, dashboards, landing sites, and interactive web tools.
+            </p>
+          </button>
+
+          <button type="button" data-welcome-mode="minecraft" data-welcome-prompt="Write a complete Paper/Spigot 1.21 Minecraft plugin in Java with plugin.yml implementing custom /kits and cooldowns with colored chat messages." class="welcome-card btn-nova hud-box rounded-xl p-4 text-left space-y-2 cursor-pointer">
+            <div class="w-9 h-9 rounded-lg bg-nova/15 border border-nova/40 flex items-center justify-center text-nova">
+              <i data-lucide="blocks" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm text-white">MINECRAFT PLUGINS</h3>
+            <p class="text-xs sm:text-sm text-zinc-400">
+              Spigot, Paper & Bukkit Java plugins with custom commands, event listeners, GUIs, configs, and plugin.yml.
+            </p>
+          </button>
+
+          <button type="button" data-welcome-mode="minecraft" data-welcome-prompt="Create a complete Fabric 1.21 Minecraft mod in Java with fabric.mod.json adding a custom glowing orange ore, custom toolset, and custom recipe." class="welcome-card btn-nova hud-box rounded-xl p-4 text-left space-y-2 cursor-pointer">
+            <div class="w-9 h-9 rounded-lg bg-nova/15 border border-nova/40 flex items-center justify-center text-nova">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm text-white">MINECRAFT MODS</h3>
+            <p class="text-xs sm:text-sm text-zinc-400">
+              Fabric, Forge & NeoForge mods with custom items, blocks, weapons, abilities, and mod manifests.
+            </p>
+          </button>
+        </div>
+      `;
+
+      container.querySelectorAll(".welcome-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const modeId = card.getAttribute("data-welcome-mode");
+          const promptText = card.getAttribute("data-welcome-prompt");
+          if (modeId) {
+            state.activeModeId = modeId;
+            renderModes();
+          }
+          const input = document.getElementById("prompt-input");
+          if (input && promptText) {
+            input.value = promptText;
+            autoResizeTextarea(input);
+            input.focus();
+          }
+        });
+      });
+
+      return container;
+    }
+
+    function renderAll() {
+      renderModes();
+      renderHistoryList();
+      renderChatViewport();
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 5. GEMINI API CALL & MESSAGE TRANSMISSION
+    // =========================================================================
+    function isFullCodeRequest(promptText) {
+      const value = (promptText || "").toLowerCase();
+      return /\b(full code|complete code|entire code|whole code|full website|complete website|website code|web site code|website source|build (me )?(a )?(website|web site)|create (me )?(a )?(website|web site)|make (me )?(a )?(website|web site)|source code|complete project|full project|html css javascript)\b/.test(value);
+    }
+
+    const FULL_CODE_INSTRUCTION = `\n\nFULL-CODE DELIVERY PROTOCOL (MANDATORY WHEN THE USER ASKS FOR FULL/COMPLETE CODE OR A WEBSITE):
+1. Deliver a complete, runnable implementation of the exact requested project. Do not answer with a tutorial, plan, tiny demo, mockup-only page, or a few illustrative snippets.
+2. For a website, include every required file: index.html, stylesheet(s), JavaScript file(s), and any required configuration/assets represented as source. Prefer a complete single-file HTML app only when that is the simplest reliable delivery; otherwise give a clear multi-file structure.
+3. Put the exact filename immediately before each code block. Each code block must contain the entire contents of that file from first line to last line. Make imports, paths, IDs, selectors, and filenames consistent across files.
+4. Implement the requested features, responsive layouts, navigation, forms, validation, buttons, and interactions. No dead buttons, fake functionality, TODOs, ellipses, omitted sections, or phrases like “rest of code here”. Do not invent unavailable credentials or pretend a backend exists in static HTML.
+5. Before answering, internally check that every referenced file is included, syntax is coherent, all requested features are covered, and setup/run instructions match the project. Explain any external service or key the user must supply.
+6. If the full project will not fit in one answer, output as much complete file content as possible, stop only at a clean file boundary, label the response “Part 1 of N” when known, and tell the user exactly what to ask for next. On continuation, resume with the next missing file; never restart or silently omit files.
+7. End with a file tree and concise instructions to save, run, and test the project. Never claim it was executed or tested unless actually verified.`;
+
+    async function fileToGeminiPart(file) {
+      const maxBinaryBytes = 10 * 1024 * 1024;
+      const maxTextBytes = 1024 * 1024;
+      const name = file.name || "attachment";
+      const mime = (file.type || "").toLowerCase();
+      const textLike = /\.(txt|md|html?|css|js|jsx|ts|tsx|java|json|ya?ml|xml|properties|py|sql|csv|log|gradle|toml)$/i.test(name) || mime.startsWith("text/") || mime === "application/json";
+      if (textLike) {
+        if (file.size > maxTextBytes) throw new Error(`${name} is too large. Text/code files must be 1 MB or smaller.`);
+        const content = await file.text();
+        return { text: `\n\n--- ATTACHED FILE: ${name} ---\n${content}\n--- END FILE: ${name} ---` };
+      }
+      const supportedBinary = mime.startsWith("image/") || mime === "application/pdf";
+      if (!supportedBinary) throw new Error(`${name}: this file type is not supported. Attach an image, PDF, or text/code file.`);
+      if (file.size > maxBinaryBytes) throw new Error(`${name} is too large. Images and PDFs must be 10 MB or smaller.`);
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error(`Could not read ${name}.`));
+        reader.readAsDataURL(file);
+      });
+      const comma = String(dataUrl).indexOf(",");
+      return { inlineData: { mimeType: mime || "application/octet-stream", data: String(dataUrl).slice(comma + 1) } };
+    }
+
+    async function callNovaGemini(sessionMessages, systemInstruction, attachments = []) {
+      if (!apiKey) {
+        const enteredKey = window.prompt("Welcome to NOVA AI! Paste your Google Gemini API key. NOVA can save it in this browser so you do not need to enter it next time.");
+        if (!enteredKey || !enteredKey.trim()) {
+          throw new Error("Gemini API key is required. Create one at https://aistudio.google.com/app/apikey and try again.");
+        }
+        apiKey = enteredKey.trim();
+        try {
+          localStorage.setItem(API_KEY_STORAGE, apiKey);
+          console.info("NOVA Gemini API key saved in this browser.");
+        } catch (err) {
+          console.warn("NOVA could not save the API key in this browser.", err);
+          window.alert("Your API key is active for this session, but this browser blocked saving it. You may need to enter it again next time.");
+        }
+      }
+
+      const latestUserPrompt = [...sessionMessages].reverse().find((m) => m.role === "user")?.text || "";
+      const fullCodeMode = isFullCodeRequest(latestUserPrompt);
+      const effectiveInstruction = systemInstruction + (fullCodeMode ? FULL_CODE_INSTRUCTION : "");
+      const formattedContents = sessionMessages.map((m, index) => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: m.text || "" }, ...(m.role === "user" && index === sessionMessages.length - 1 ? attachments : [])]
+      }));
+
+      // Long projects are continued automatically if Gemini stops at its output-token limit.
+      // Continuation prompts are sent only to the API and are not added to the user's saved chat.
+      let combinedText = "";
+      let requestContents = formattedContents.slice();
+      let stillTruncated = false;
+      const maxContinuationCalls = fullCodeMode ? 3 : 0;
+
+      for (let continuation = 0; continuation <= maxContinuationCalls; continuation++) {
+        const response = await fetch(GEMINI_ENDPOINT(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: effectiveInstruction }]
+            },
+            contents: requestContents,
+            generationConfig: {
+              temperature: fullCodeMode ? 0.35 : 0.7,
+              topP: 0.9,
+              maxOutputTokens: 16384
+            }
+          })
+        });
+
+        if (!response.ok) {
+          const errText = await response.text().catch(() => "");
+          throw new Error(`API error (${response.status}): ${errText || "Request failed"}`);
+        }
+
+        const data = await response.json();
+        const candidate = data?.candidates?.[0];
+        const chunk = candidate?.content?.parts
+          ?.map((part) => part.text || "")
+          .filter(Boolean)
+          .join("\n") || "";
+
+        if (!chunk.trim() && !combinedText.trim()) {
+          const reason = candidate?.finishReason ? ` (${candidate.finishReason})` : "";
+          throw new Error("Empty response received from NOVA AI core" + reason + ". Check that this model is available to your API key.");
+        }
+
+        combinedText += (combinedText ? "\n" : "") + chunk;
+        const wasCutOff = candidate?.finishReason === "MAX_TOKENS";
+        stillTruncated = wasCutOff;
+        if (!wasCutOff || continuation === maxContinuationCalls) break;
+
+        requestContents = requestContents.concat([
+          { role: "model", parts: [{ text: chunk }] },
+          { role: "user", parts: [{ text: "Continue the same answer immediately from the exact point where you stopped. Do not repeat any previous text or code. Finish the current file completely, then provide every remaining required file and final run instructions. Preserve valid code fences and exact filenames." }] }
+        ]);
+      }
+
+      if (!combinedText.trim()) {
+        throw new Error("NOVA could not generate a response. Please try again.");
+      }
+      if (stillTruncated) {
+        combinedText += "\n\n> **Output limit reached:** Gemini stopped after several continuation attempts. Ask NOVA to continue from the last filename or code line to receive the remaining files.";
+      }
+      return combinedText;
+    }
+
+    /**
+     * Provides helpful starter output if no runtime API key is configured.
+     */
+    function buildLocalFallbackResponse(promptText) {
+      const lower = (promptText || "").toLowerCase();
+      if (lower.includes("minecraft") && (lower.includes("mod") || lower.includes("fabric"))) {
+        return `### NOVA AI // Fabric Mod Starter\n\nNo live API key is bound in this standalone preview, so here is a ready-to-adapt **Fabric Mod** starter:\n\n\`\`\`java\npackage com.novaai.mod;\n\nimport net.fabricmc.api.ModInitializer;\nimport org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;\n\npublic class NovaMod implements ModInitializer {\n    public static final String MOD_ID = "nova_mod";\n    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);\n\n    @Override\n    public void onInitialize() {\n        LOGGER.info("NOVA AI Mod initialized!");\n    }\n}\n\`\`\``;
+      }
+      if (lower.includes("minecraft") || lower.includes("plugin") || lower.includes("spigot") || lower.includes("paper")) {
+        return `### NOVA AI // Paper/Spigot Plugin Starter\n\nNo live API key is bound in this standalone preview, so here is a **Paper/Spigot Plugin** command starter:\n\n\`\`\`java\npackage com.novaai.plugin;\n\nimport org.bukkit.command.Command;\nimport org.bukkit.command.CommandSender;\nimport org.bukkit.entity.Player;\nimport org.bukkit.plugin.java.JavaPlugin;\n\npublic class NovaPlugin extends JavaPlugin {\n    @Override\n    public void onEnable() {\n        getLogger().info("NOVA AI Plugin enabled!");\n    }\n\n    @Override\n    public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {\n        if (!(sender instanceof Player player)) return true;\n        player.sendMessage("§6[NOVA AI] §fCommand executed!");\n        return true;\n    }\n}\n\`\`\``;
+      }
+      return `### WELCOME TO NOVA AI // READY FOR YOUR NEXT IDEA\n\nI can build **Website Codes** (HTML, Tailwind CSS, JS, React), **Minecraft Plugins** (Spigot/Paper), and **Minecraft Mods** (Fabric/Forge).\n\n\`\`\`html\n<!DOCTYPE html>\n<html lang="en">\n<body style="background:#070709;color:#FF5500;font-family:sans-serif;padding:2rem;">\n  <h1>WELCOME TO NOVA AI</h1>\n</body>\n</html>\n\`\`\``;
+    }
+
+    async function handleSendPrompt(rawText, attachedFiles = []) {
+      const text = (rawText || "").trim();
+      if ((!text && !attachedFiles.length) || state.isGenerating) return;
+
+      let session = getActiveSession();
+      if (!session) {
+        session = createNewSession(true);
+      }
+
+      if (!Array.isArray(session.messages)) {
+        session.messages = [];
+      }
+
+      if (session.messages.length === 0) {
+        session.title = deriveTitleFromPrompt(text);
+      }
+
+      session.messages.push({
+        role: "user",
+        text: text || "Please inspect the attached file(s).",
+        attachments: attachedFiles.map((file) => ({ name: file.name, type: file.type || "file", size: file.size })),
+        timestamp: Date.now()
+      });
+      session.updatedAt = Date.now();
+      saveSessionsToStorage();
+
+      state.isGenerating = true;
+      updateSendButtonState();
+      renderAll();
+
+      try {
+        const mode = MODES.find((m) => m.id === state.activeModeId) || MODES[0];
+        const creativeIntent = detectCreativeIntent(text);
+        let replyText;
+        let generatedMedia = null;
+        if (creativeIntent === "image") {
+          generatedMedia = await generateNovaImage(text);
+          replyText = "**IMAGE GENERATED SUCCESSFULLY**\n\nYour image is ready. Use the download button below to save the PNG.";
+        } else if (creativeIntent === "video") {
+          generatedMedia = await generateNovaVideo(text);
+          replyText = "**VIDEO GENERATED SUCCESSFULLY**\n\nYour video is ready. Use the download button below to save the MP4.";
+        } else {
+          const attachmentParts = await Promise.all(attachedFiles.map(fileToGeminiPart));
+          replyText = await callNovaGemini(session.messages, mode.systemInstruction, attachmentParts);
+        }
+
+        const assistantMessage = { role: "model", text: replyText, timestamp: Date.now() };
+        if (generatedMedia) {
+          const mediaKey = `media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          assistantMessage.mediaKey = mediaKey;
+          state.mediaCache[mediaKey] = generatedMedia;
+        }
+        session.messages.push(assistantMessage);
+        session.updatedAt = Date.now();
+        saveSessionsToStorage();
+      } catch (err) {
+        console.error("Generation error:", err);
+        session.messages.push({
+          role: "model",
+          text: `**SYSTEM ALERT:** ${escapeHtml(err.message || "Unable to complete request.")}`,
+          timestamp: Date.now()
+        });
+        session.updatedAt = Date.now();
+        saveSessionsToStorage();
+        showToast("Transmission error encountered.", "error");
+      } finally {
+        state.isGenerating = false;
+        updateSendButtonState();
+        renderAll();
+      }
+    }
+
+    function updateSendButtonState() {
+      const sendBtn = document.getElementById("send-btn");
+      if (sendBtn) {
+        sendBtn.disabled = Boolean(state.isGenerating);
+      }
+    }
+
+    // =========================================================================
+    // 6. EXPORT / IMPORT JSON & OVERDRIVE & SIDEBAR CONTROLS
+    // =========================================================================
+    function exportSessionsJson() {
+      try {
+        const payload = JSON.stringify(state.sessions, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `nova-ai-history-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast("History exported to JSON.");
+      } catch (err) {
+        console.error("Export error:", err);
+        showToast("Failed to export JSON.", "error");
+      }
+    }
+
+    function importSessionsJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) {
+            throw new Error("Invalid JSON format: expected an array of sessions.");
+          }
+          const validImported = parsed.filter(
+            (s) => s && typeof s.id === "string" && Array.isArray(s.messages)
+          );
+          if (validImported.length === 0) {
+            throw new Error("No valid chat sessions found in file.");
+          }
+
+          const existingIds = new Set(state.sessions.map((s) => s.id));
+          validImported.forEach((item) => {
+            if (existingIds.has(item.id)) {
+              item.id = `${item.id}_imp_${Date.now()}`;
+            }
+            state.sessions.unshift(item);
+          });
+
+          state.activeSessionId = state.sessions[0].id;
+          saveSessionsToStorage();
+          renderAll();
+          showToast(`Imported ${validImported.length} session(s).`);
+        } catch (err) {
+          console.error("Import error:", err);
+          showToast(err.message || "Invalid JSON file.", "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function autoResizeTextarea(textarea) {
+      if (!textarea) return;
+      textarea.style.height = "auto";
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+    }
+
+    function openSidebarOnMobile() {
+      const sidebar = document.getElementById("sidebar");
+      if (sidebar) sidebar.classList.remove("-translate-x-full");
+    }
+
+    function closeSidebarOnMobile() {
+      const sidebar = document.getElementById("sidebar");
+      if (sidebar && window.innerWidth < 1024) {
+        sidebar.classList.add("-translate-x-full");
+      }
+    }
+
+    function bindEvents() {
+      const newSessionBtn = document.getElementById("new-session-btn");
+      if (newSessionBtn) {
+        newSessionBtn.addEventListener("click", () => {
+          createNewSession(true);
+          closeSidebarOnMobile();
+        });
+      }
+
+      // Two-step Clear All History button (no confirm() dialogs)
+      const clearAllBtn = document.getElementById("clear-all-history-btn");
+      let confirmClearArmed = false;
+      let confirmClearTimer = null;
+      if (clearAllBtn) {
+        clearAllBtn.addEventListener("click", () => {
+          if (state.sessions.length === 0) return;
+          if (!confirmClearArmed) {
+            confirmClearArmed = true;
+            clearAllBtn.textContent = "CONFIRM?";
+            clearAllBtn.classList.add("border-red-500", "text-red-400");
+            confirmClearTimer = setTimeout(() => {
+              confirmClearArmed = false;
+              clearAllBtn.textContent = "CLEAR ALL";
+              clearAllBtn.classList.remove("border-red-500", "text-red-400");
+            }, 3500);
+          } else {
+            clearTimeout(confirmClearTimer);
+            confirmClearArmed = false;
+            clearAllBtn.textContent = "CLEAR ALL";
+            clearAllBtn.classList.remove("border-red-500", "text-red-400");
+            state.sessions = [];
+            state.activeSessionId = null;
+            saveSessionsToStorage();
+            renderAll();
+            showToast("All history cleared.");
+          }
+        });
+      }
+
+      const exportBtn = document.getElementById("export-json-btn");
+      if (exportBtn) exportBtn.addEventListener("click", exportSessionsJson);
+
+      const importInput = document.getElementById("import-json-input");
+      if (importInput) {
+        importInput.addEventListener("change", (e) => {
+          if (e.target.files && e.target.files[0]) {
+            importSessionsJson(e.target.files[0]);
+            e.target.value = "";
+          }
+        });
+      }
+
+      const overdriveBtn = document.getElementById("overdrive-btn");
+      const overdriveLabel = document.getElementById("overdrive-label");
+      if (overdriveBtn) {
+        overdriveBtn.addEventListener("click", () => {
+          state.overdrive = !state.overdrive;
+          document.body.classList.toggle("overdrive-active", state.overdrive);
+          if (overdriveLabel) {
+            overdriveLabel.textContent = state.overdrive ? "OVERDRIVE: ON" : "OVERDRIVE: OFF";
+          }
+          showToast(
+            state.overdrive ? "Overdrive Plasma engaged!" : "Overdrive Plasma disengaged."
+          );
+        });
+      }
+
+      const openSidebarBtn = document.getElementById("open-sidebar-btn");
+      const closeSidebarBtn = document.getElementById("close-sidebar-btn");
+      if (openSidebarBtn) openSidebarBtn.addEventListener("click", openSidebarOnMobile);
+      if (closeSidebarBtn) closeSidebarBtn.addEventListener("click", closeSidebarOnMobile);
+
+      const form = document.getElementById("chat-form");
+      const input = document.getElementById("prompt-input");
+      const attachBtn = document.getElementById("attach-btn");
+      const attachmentInput = document.getElementById("attachment-input");
+      const attachmentTray = document.getElementById("attachment-tray");
+      let pendingAttachments = [];
+      const renderAttachmentTray = () => {
+        if (!attachmentTray) return;
+        attachmentTray.innerHTML = "";
+        attachmentTray.classList.toggle("hidden", pendingAttachments.length === 0);
+        pendingAttachments.forEach((file, index) => {
+          const chip = document.createElement("span");
+          chip.className = "inline-flex items-center gap-2 rounded-lg border border-nova/40 bg-nova/10 px-2.5 py-1.5 text-xs text-orange-100";
+          const label = document.createElement("span");
+          label.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "text-orange-300 hover:text-white";
+          remove.setAttribute("aria-label", `Remove ${file.name}`);
+          remove.textContent = "×";
+          remove.addEventListener("click", () => { pendingAttachments.splice(index, 1); renderAttachmentTray(); });
+          chip.append(label, remove);
+          attachmentTray.appendChild(chip);
+        });
+      };
+      if (attachBtn && attachmentInput) {
+        attachBtn.addEventListener("click", () => attachmentInput.click());
+        attachmentInput.addEventListener("change", () => {
+          const incoming = Array.from(attachmentInput.files || []);
+          const combined = pendingAttachments.concat(incoming);
+          if (combined.length > 5) showToast("Attach up to 5 files per message.", "error");
+          pendingAttachments = combined.slice(0, 5);
+          renderAttachmentTray();
+          attachmentInput.value = "";
+        });
+      }
+      document.querySelectorAll("[data-media-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const action = button.getAttribute("data-media-action");
+          if (action === "zip") {
+            const session = getActiveSession();
+            const latest = [...(session?.messages || [])].reverse().find((m) => m.role === "model" && parseProjectCode(m.text || "").length);
+            if (!latest) { showToast("Ask NOVA to build a website or project first.", "error"); return; }
+            downloadProjectZip(latest.text).catch((err) => showToast(err.message, "error"));
+            return;
+          }
+          if (input) {
+            input.value = action === "image"
+              ? "Generate an image: describe the subject, art style, lighting, composition, and mood."
+              : "Generate a video: describe the scene, camera movement, action, visual style, and mood.";
+            autoResizeTextarea(input);
+            input.focus();
+          }
+        });
+      });
+
+      if (input) {
+        input.addEventListener("input", () => autoResizeTextarea(input));
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            if (form) form.requestSubmit();
+          }
+        });
+      }
+
+      if (form && input) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = input.value;
+          if ((!val.trim() && pendingAttachments.length === 0) || state.isGenerating) return;
+          const filesToSend = pendingAttachments.slice();
+          pendingAttachments = [];
+          renderAttachmentTray();
+          input.value = "";
+          autoResizeTextarea(input);
+          handleSendPrompt(val, filesToSend);
+        });
+      }
+
+      document.querySelectorAll(".quick-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const modeId = pill.getAttribute("data-mode");
+          const promptText = pill.getAttribute("data-prompt");
+          if (modeId) {
+            state.activeModeId = modeId;
+            renderModes();
+          }
+          if (input && promptText) {
+            input.value = promptText;
+            autoResizeTextarea(input);
+            input.focus();
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    function initNovaAi() {
+      // Start fresh: discard chat sessions saved by the previous NOVA build.
+      // New conversations will continue to appear in the History section.
+      try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch (err) {
+        console.warn("Could not clear legacy NOVA chat history:", err);
+      }
+      state.sessions = loadSessionsFromStorage();
+      if (state.sessions.length > 0) {
+        state.activeSessionId = state.sessions[0].id;
+      } else {
+        createNewSession(true);
+      }
+      bindEvents();
+      renderAll();
+    }
+
+    document.addEventListener("DOMContentLoaded", initNovaAi);
+  </script>
+</body>
+</html>
